@@ -1,0 +1,419 @@
+{
+    "metric": "Hit Rate@3",
+    "definition": "A hit requires the expected source and expected keyword to appear together in at least one of the top 3 results.",
+    "summary": {
+        "BM25": {
+            "hits": 8,
+            "total": 10,
+            "hit_rate_at_3": 0.8
+        },
+        "TF-IDF Vector": {
+            "hits": 9,
+            "total": 10,
+            "hit_rate_at_3": 0.9
+        },
+        "Hybrid": {
+            "hits": 9,
+            "total": 10,
+            "hit_rate_at_3": 0.9
+        },
+        "Hybrid + Reranker": {
+            "hits": 9,
+            "total": 10,
+            "hit_rate_at_3": 0.9
+        }
+    },
+    "question_details": [
+        {
+            "question_id": "Q1",
+            "question": "What is the annual leave entitlement?",
+            "expected_source": "hr_policy.pdf",
+            "expected_keyword": "18 annual leave days",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_data.xlsx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_data.xlsx",
+                        "employee_handbook.docx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q2",
+            "question": "What is the policy code for annual leave?",
+            "expected_source": "hr_policy.pdf",
+            "expected_keyword": "HR-204",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_data.xlsx"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_data.xlsx",
+                        "employee_handbook.docx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q3",
+            "question": "Who must approve employee leave?",
+            "expected_source": "hr_policy.pdf",
+            "expected_keyword": "manager approval",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_data.xlsx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_data.xlsx"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_data.xlsx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q4",
+            "question": "How can employees access payslips?",
+            "expected_source": "hr_policy.pdf",
+            "expected_keyword": "employee portal",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf",
+                        "employee_handbook.docx",
+                        "employee_handbook.docx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q5",
+            "question": "How often are salary revisions reviewed?",
+            "expected_source": "hr_policy.pdf",
+            "expected_keyword": "annually",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "hr_policy.pdf"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q6",
+            "question": "What are the attendance requirements?",
+            "expected_source": "employee_handbook.docx",
+            "expected_keyword": "record attendance",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q7",
+            "question": "Can employees work remotely?",
+            "expected_source": "employee_handbook.docx",
+            "expected_keyword": "manager approval",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q8",
+            "question": "Where should employees report policy questions?",
+            "expected_source": "employee_handbook.docx",
+            "expected_keyword": "Human Resources",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q9",
+            "question": "What is the leave balance for employee 101?",
+            "expected_source": "employee_data.xlsx",
+            "expected_keyword": "12",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 0,
+                    "retrieved_sources": [
+                        "employee_data.xlsx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_data.xlsx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_data.xlsx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 1,
+                    "retrieved_sources": [
+                        "employee_data.xlsx",
+                        "hr_policy.pdf",
+                        "employee_data.xlsx"
+                    ]
+                }
+            }
+        },
+        {
+            "question_id": "Q10",
+            "question": "What should employees do when they identify a workplace hazard?",
+            "expected_source": "safety_policy_scanned.pdf",
+            "expected_keyword": "Report workplace hazards immediately",
+            "methods": {
+                "BM25": {
+                    "hit_at_3": 0,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "TF-IDF Vector": {
+                    "hit_at_3": 0,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "hr_policy.pdf",
+                        "employee_handbook.docx"
+                    ]
+                },
+                "Hybrid": {
+                    "hit_at_3": 0,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                },
+                "Hybrid + Reranker": {
+                    "hit_at_3": 0,
+                    "retrieved_sources": [
+                        "employee_handbook.docx",
+                        "employee_handbook.docx",
+                        "hr_policy.pdf"
+                    ]
+                }
+            }
+        }
+    ]
+}

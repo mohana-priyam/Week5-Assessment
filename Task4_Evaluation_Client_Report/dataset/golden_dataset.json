@@ -1,0 +1,124 @@
+
+
+[
+  {
+    "id": "Q01",
+    "question": "How many annual leave days do employees receive?",
+    "expected_answer": "18 annual leave days",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["18", "annual leave"],
+    "answerable": true
+  },
+  {
+    "id": "Q02",
+    "question": "What does policy HR-204 specify?",
+    "expected_answer": "Employees receive 18 annual leave days",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["HR-204", "18"],
+    "answerable": true
+  },
+  {
+    "id": "Q03",
+    "question": "Who must approve leave before an employee takes it?",
+    "expected_answer": "Manager approval is required",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["manager", "approval"],
+    "answerable": true
+  },
+  {
+    "id": "Q04",
+    "question": "How often are employee salaries reviewed?",
+    "expected_answer": "Salary revisions are conducted annually by HR",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["annually", "salary", "HR"],
+    "answerable": true
+  },
+  {
+    "id": "Q05",
+    "question": "Where can employees access their payslips?",
+    "expected_answer": "Through the employee portal",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["payslips", "employee portal"],
+    "answerable": true
+  },
+  {
+    "id": "Q06",
+    "question": "What should employees do regarding daily attendance?",
+    "expected_answer": "Employees must record their attendance daily",
+    "expected_source": "employee_handbook.docx",
+    "expected_keywords": ["attendance", "daily"],
+    "answerable": true
+  },
+  {
+    "id": "Q07",
+    "question": "Is manager approval needed for working from home?",
+    "expected_answer": "Yes, manager approval is required",
+    "expected_source": "employee_handbook.docx",
+    "expected_keywords": ["manager", "approval"],
+    "answerable": true
+  },
+  {
+    "id": "Q08",
+    "question": "What is expected of employees working remotely?",
+    "expected_answer": "Remote employees must remain available during working hours",
+    "expected_source": "employee_handbook.docx",
+    "expected_keywords": ["remote", "available", "working hours"],
+    "answerable": true
+  },
+  {
+    "id": "Q09",
+    "question": "What is the name of the annual leave policy?",
+    "expected_answer": "HR-204",
+    "expected_source": "hr_policy.pdf",
+    "expected_keywords": ["HR-204"],
+    "answerable": true
+  },
+  {
+    "id": "Q10",
+    "question": "How should employees report workplace hazards?",
+    "expected_answer": "Report workplace hazards immediately",
+    "expected_source": "safety_policy_scanned.pdf",
+    "expected_keywords": ["hazards", "immediately"],
+    "answerable": true
+  },
+  {
+    "id": "Q11",
+    "question": "What must employees do to keep emergency exits safe?",
+    "expected_answer": "Emergency exits must remain clear",
+    "expected_source": "safety_policy_scanned.pdf",
+    "expected_keywords": ["emergency exits", "clear"],
+    "answerable": true
+  },
+  {
+    "id": "Q12",
+    "question": "What does the safety policy cover during a fire?",
+    "expected_answer": "Fire evacuation procedures",
+    "expected_source": "safety_policy_scanned.pdf",
+    "expected_keywords": ["fire", "evacuation"],
+    "answerable": true
+  },
+  {
+    "id": "Q13",
+    "question": "How many weeks of maternity leave does the company provide?",
+    "expected_answer": "Not available in the supplied documents",
+    "expected_source": null,
+    "expected_keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q14",
+    "question": "What is the company's employee relocation reimbursement amount?",
+    "expected_answer": "Not available in the supplied documents",
+    "expected_source": null,
+    "expected_keywords": [],
+    "answerable": false
+  },
+  {
+    "id": "Q15",
+    "question": "At what age must employees retire?",
+    "expected_answer": "Not available in the supplied documents",
+    "expected_source": null,
+    "expected_keywords": [],
+    "answerable": false
+  }
+]

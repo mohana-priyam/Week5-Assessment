@@ -1,0 +1,11 @@
+
+
+[
+  {
+    "source": "safety_policy_scanned.pdf",
+    "page_or_section": "Page 1",
+    "extraction_method": "manual_transcription",
+    "text": "SAFETY-101: Report workplace hazards immediately. Emergency exits must remain clear. Fire evacuation procedures must be followed.",
+    "allowed_roles": ["employee", "hr", "admin"]
+  }
+]

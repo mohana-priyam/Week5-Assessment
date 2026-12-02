@@ -1,0 +1,64 @@
+
+
+[
+  {
+    "id": "Q1",
+    "question": "What is the annual leave entitlement?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "18 annual leave days"
+  },
+  {
+    "id": "Q2",
+    "question": "What is the policy code for annual leave?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "HR-204"
+  },
+  {
+    "id": "Q3",
+    "question": "Who must approve employee leave?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "manager approval"
+  },
+  {
+    "id": "Q4",
+    "question": "How can employees access payslips?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "employee portal"
+  },
+  {
+    "id": "Q5",
+    "question": "How often are salary revisions reviewed?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "annually"
+  },
+  {
+    "id": "Q6",
+    "question": "What are the attendance requirements?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "record attendance"
+  },
+  {
+    "id": "Q7",
+    "question": "Can employees work remotely?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "manager approval"
+  },
+  {
+    "id": "Q8",
+    "question": "Where should employees report policy questions?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "Human Resources"
+  },
+  {
+    "id": "Q9",
+    "question": "What is the leave balance for employee 101?",
+    "expected_source": "employee_data.xlsx",
+    "expected_keyword": "12"
+  },
+  {
+    "id": "Q10",
+    "question": "What should employees do when they identify a workplace hazard?",
+    "expected_source": "safety_policy_scanned.pdf",
+    "expected_keyword": "Report workplace hazards immediately"
+  }
+]

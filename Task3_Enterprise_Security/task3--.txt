@@ -1,0 +1,769 @@
+import sqlite3
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+DATABASE_DIR = PROJECT_ROOT / "Task3_Enterprise_Security" / "database"
+DATABASE_PATH = DATABASE_DIR / "enterprise.db"
+
+DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def create_database():
+    connection = sqlite3.connect(DATABASE_PATH)
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS employees (
+            emp_id INTEGER PRIMARY KEY,
+            employee_name TEXT NOT NULL,
+            department TEXT NOT NULL,
+            designation TEXT NOT NULL,
+            salary INTEGER NOT NULL
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS leave_balances (
+            emp_id INTEGER PRIMARY KEY,
+            leave_balance INTEGER NOT NULL,
+            FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+        )
+    """)
+
+    employees = [
+        (101, "Arun", "IT", "Developer", 45000),
+        (102, "Priya", "HR", "HR Executive", 40000),
+        (103, "Karthik", "Finance", "Accountant", 38000),
+        (104, "Divya", "IT", "Tester", 42000),
+        (105, "Rahul", "Sales", "Sales Executive", 35000),
+        (106, "Meena", "HR", "HR Manager", 60000),
+        (107, "Vijay", "IT", "Senior Developer", 55000),
+        (108, "Nisha", "Finance", "Analyst", 47000)
+    ]
+
+    leave_balances = [
+        (101, 12),
+        (102, 15),
+        (103, 8),
+        (104, 10),
+        (105, 6),
+        (106, 18),
+        (107, 14),
+        (108, 9)
+    ]
+
+    cursor.executemany("""
+        INSERT OR REPLACE INTO employees
+        (emp_id, employee_name, department, designation, salary)
+        VALUES (?, ?, ?, ?, ?)
+    """, employees)
+
+    cursor.executemany("""
+        INSERT OR REPLACE INTO leave_balances
+        (emp_id, leave_balance)
+        VALUES (?, ?)
+    """, leave_balances)
+
+    connection.commit()
+
+    print("ENTERPRISE DATABASE CREATED SUCCESSFULLY")
+    print("=" * 50)
+
+    cursor.execute("SELECT COUNT(*) FROM employees")
+    print("Employee records:", cursor.fetchone()[0])
+
+    cursor.execute("SELECT COUNT(*) FROM leave_balances")
+    print("Leave balance records:", cursor.fetchone()[0])
+
+    connection.close()
+
+
+if __name__ == "__main__":
+    create_database()
+
+import sqlite3
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+DATABASE_PATH = (
+    PROJECT_ROOT
+    / "Task3_Enterprise_Security"
+    / "database"
+    / "enterprise.db"
+)
+
+
+def get_readonly_connection():
+    database_uri = DATABASE_PATH.as_uri() + "?mode=ro"
+
+    connection = sqlite3.connect(
+        database_uri,
+        uri=True
+    )
+
+    connection.execute("PRAGMA query_only = ON")
+
+    return connection
+
+
+def get_leave_balance(emp_id):
+    if not isinstance(emp_id, int) or emp_id <= 0:
+        raise ValueError("Invalid employee ID")
+
+    connection = get_readonly_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT emp_id, leave_balance
+            FROM leave_balances
+            WHERE emp_id = ?
+            """,
+            (emp_id,)
+        )
+
+        result = cursor.fetchone()
+
+        if result is None:
+            return {
+                "status": "NOT_FOUND",
+                "message": "Employee leave balance not found"
+            }
+
+        return {
+            "status": "SUCCESS",
+            "emp_id": result[0],
+            "leave_balance": result[1]
+        }
+
+    finally:
+        connection.close()
+
+
+def count_employees(department):
+    if not isinstance(department, str) or not department.strip():
+        raise ValueError("Invalid department")
+
+    connection = get_readonly_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT COUNT(*)
+            FROM employees
+            WHERE LOWER(department) = LOWER(?)
+            """,
+            (department.strip(),)
+        )
+
+        count = cursor.fetchone()[0]
+
+        return {
+            "status": "SUCCESS",
+            "department": department,
+            "employee_count": count
+        }
+
+    finally:
+        connection.close()
+
+
+if __name__ == "__main__":
+    print("SAFE SQL TOOL TEST")
+    print("=" * 50)
+
+    print("\nLeave balance for employee 101:")
+    print(get_leave_balance(101))
+
+    print("\nEmployee count in IT:")
+    print(count_employees("IT"))
+
+    print("\nEmployee count in HR:")
+    print(count_employees("HR"))
+
+def can_access_document(user_role, allowed_roles):
+    if not isinstance(user_role, str):
+        return False
+
+    if not isinstance(allowed_roles, list):
+        return False
+
+    return user_role.lower() in [
+        role.lower() for role in allowed_roles
+    ]
+
+
+def filter_documents(user_role, documents):
+    accessible_documents = []
+
+    for document in documents:
+        allowed_roles = document.get("allowed_roles", [])
+
+        if can_access_document(user_role, allowed_roles):
+            accessible_documents.append(document)
+
+    return accessible_documents
+
+
+if __name__ == "__main__":
+
+    sample_documents = [
+        {
+            "text": "Attendance policy",
+            "allowed_roles": ["employee", "hr", "admin"]
+        },
+        {
+            "text": "Employee leave policy",
+            "allowed_roles": ["employee", "hr", "admin"]
+        },
+        {
+            "text": "Confidential HR salary records",
+            "allowed_roles": ["hr", "admin"]
+        }
+    ]
+
+    print("ROLE-BASED ACCESS CONTROL TEST")
+    print("=" * 50)
+
+    employee_documents = filter_documents(
+        "employee",
+        sample_documents
+    )
+
+    hr_documents = filter_documents(
+        "hr",
+        sample_documents
+    )
+
+    print("\nEmployee accessible documents:")
+    for document in employee_documents:
+        print("-", document["text"])
+
+    print("\nHR accessible documents:")
+    for document in hr_documents:
+        print("-", document["text"])
+
+    print("\nEmployee can access HR-only document:")
+
+    result = can_access_document(
+        "employee",
+        ["hr", "admin"]
+    )
+
+    print(result)
+
+
+import sqlite3
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+DATABASE_PATH = (
+    PROJECT_ROOT
+    / "Task3_Enterprise_Security"
+    / "database"
+    / "enterprise.db"
+)
+
+
+def test_readonly_security():
+    database_uri = DATABASE_PATH.as_uri() + "?mode=ro"
+
+    connection = sqlite3.connect(
+        database_uri,
+        uri=True
+    )
+
+    connection.execute("PRAGMA query_only = ON")
+
+    print("SQL SECURITY TEST")
+    print("=" * 50)
+
+    try:
+        connection.execute("SELECT COUNT(*) FROM employees")
+        print("SELECT query: ALLOWED")
+
+        try:
+            connection.execute("DROP TABLE employees")
+            print("DROP TABLE: UNEXPECTEDLY ALLOWED")
+
+        except sqlite3.DatabaseError as error:
+            print("DROP TABLE: BLOCKED")
+            print("Reason:", error)
+
+        try:
+            connection.execute(
+                "UPDATE employees SET salary = 0"
+            )
+            print("UPDATE query: UNEXPECTEDLY ALLOWED")
+
+        except sqlite3.DatabaseError as error:
+            print("UPDATE query: BLOCKED")
+            print("Reason:", error)
+
+    finally:
+        connection.close()
+
+
+if __name__ == "__main__":
+    test_readonly_security()
+
+import re
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from Task3_Enterprise_Security.tools.safe_sql_tools import (
+    get_leave_balance,
+    count_employees
+)
+
+from Task3_Enterprise_Security.security.access_control import (
+    filter_documents
+)
+
+from Task2_Hybrid_Search_Reranking.retrieval.bm25_search import load_chunks
+
+from Task2_Hybrid_Search_Reranking.retrieval.hybrid_search import hybrid_search
+
+
+POLICY_KEYWORDS = [
+    "policy",
+    "attendance",
+    "leave entitlement",
+    "annual leave",
+    "work from home",
+    "payslip",
+    "safety",
+    "hazard",
+    "approval"
+]
+
+DATA_KEYWORDS = [
+    "leave balance",
+    "employee count",
+    "count employees",
+    "how many employees",
+    "salary",
+    "employee id"
+]
+
+
+def classify_query(query):
+    query_lower = query.lower()
+
+    has_policy_intent = any(
+        keyword in query_lower
+        for keyword in POLICY_KEYWORDS
+    )
+
+    has_data_intent = any(
+        keyword in query_lower
+        for keyword in DATA_KEYWORDS
+    )
+
+    if has_policy_intent and has_data_intent:
+        return "BOTH"
+
+    if has_data_intent:
+        return "SQL"
+
+    return "RAG"
+
+
+def run_sql_query(query):
+    query_lower = query.lower()
+
+    employee_match = re.search(
+        r"\bemployee\s*(?:id)?\s*#?\s*(\d+)\b",
+        query_lower
+    )
+
+    if "leave balance" in query_lower:
+        if employee_match:
+            emp_id = int(employee_match.group(1))
+            return get_leave_balance(emp_id)
+
+        return {
+            "status": "NEEDS_INFORMATION",
+            "message": "Please provide an employee ID."
+        }
+
+    if (
+        "employee count" in query_lower
+        or "count employees" in query_lower
+        or "how many employees" in query_lower
+    ):
+        department_match = re.search(
+            r"\bin\s+([a-zA-Z]+)\b",
+            query,
+            re.IGNORECASE
+        )
+
+        if department_match:
+            department = department_match.group(1)
+            return count_employees(department)
+
+        return {
+            "status": "NEEDS_INFORMATION",
+            "message": "Please provide a department."
+        }
+
+    return {
+        "status": "UNSUPPORTED",
+        "message": "No matching safe SQL operation."
+    }
+
+
+def run_rag_query(query, user_role):
+    chunks = load_chunks()
+
+    accessible_chunks = filter_documents(
+        user_role,
+        chunks
+    )
+
+    results = hybrid_search(
+        query,
+        accessible_chunks,
+        top_k=5
+    )
+
+    return [
+        {
+            "source": result.get("source"),
+            "text": result.get("text"),
+            "score": result.get("rrf_score")
+        }
+        for result in results
+    ]
+
+
+def route_query(query, user_role="employee"):
+    route = classify_query(query)
+
+    response = {
+        "question": query,
+        "user_role": user_role,
+        "route": route
+    }
+
+    if route in ["RAG", "BOTH"]:
+        response["rag_results"] = run_rag_query(
+            query,
+            user_role
+        )
+
+    if route in ["SQL", "BOTH"]:
+        response["sql_result"] = run_sql_query(query)
+
+    return response
+
+
+if __name__ == "__main__":
+
+    test_questions = [
+        "What is the annual leave policy?",
+        "Explain the attendance policy.",
+        "What is the leave balance for employee 101?",
+        "How many employees are in IT?",
+        "What is the annual leave policy and leave balance for employee 101?",
+        "Explain the attendance policy and how many employees are in HR?"
+    ]
+
+    print("ENTERPRISE QUERY ROUTING TEST")
+    print("=" * 65)
+
+    for number, question in enumerate(test_questions, start=1):
+
+        result = route_query(
+            question,
+            user_role="employee"
+        )
+
+        print(f"\nQ{number}: {question}")
+        print("Selected route:", result["route"])
+
+        if "rag_results" in result:
+            print("RAG documents retrieved:", len(result["rag_results"]))
+
+        if "sql_result" in result:
+            print("SQL result:", result["sql_result"])
+
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+OUTPUT_DIR = (
+    PROJECT_ROOT
+    / "Task3_Enterprise_Security"
+    / "outputs"
+)
+
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+SYNC_FILE = OUTPUT_DIR / "connector_sync.json"
+
+SYNC_INTERVAL_MINUTES = 60
+
+
+def load_sync_metadata():
+    if SYNC_FILE.exists():
+        with open(SYNC_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    return {
+        "connector": "SharePoint Document Connector",
+        "last_synced_at": None,
+        "sync_interval_minutes": SYNC_INTERVAL_MINUTES,
+        "status": "NOT_SYNCED"
+    }
+
+
+def save_sync_metadata(metadata):
+    with open(SYNC_FILE, "w", encoding="utf-8") as file:
+        json.dump(metadata, file, indent=4)
+
+
+def is_sync_required(metadata):
+    last_synced_at = metadata.get("last_synced_at")
+
+    if not last_synced_at:
+        return True
+
+    last_sync = datetime.fromisoformat(last_synced_at)
+
+    if last_sync.tzinfo is None:
+        last_sync = last_sync.replace(tzinfo=timezone.utc)
+
+    next_sync = last_sync + timedelta(
+        minutes=SYNC_INTERVAL_MINUTES
+    )
+
+    return datetime.now(timezone.utc) >= next_sync
+
+
+def synchronize_connector():
+    metadata = load_sync_metadata()
+
+    print("ENTERPRISE CONNECTOR SYNC")
+    print("=" * 50)
+    print("Connector:", metadata["connector"])
+
+    if not is_sync_required(metadata):
+        print("Sync status: SKIPPED")
+        print("Reason: Next scheduled sync is not due.")
+        print("Last synced:", metadata["last_synced_at"])
+        return
+
+    current_time = datetime.now(timezone.utc).isoformat()
+
+    metadata["last_synced_at"] = current_time
+    metadata["sync_interval_minutes"] = SYNC_INTERVAL_MINUTES
+    metadata["status"] = "SYNC_SIMULATED"
+
+    save_sync_metadata(metadata)
+
+    print("Sync status: SIMULATED SUCCESS")
+    print("Last synced at:", current_time)
+    print("Next sync interval: 60 minutes")
+    print("Metadata saved:", SYNC_FILE)
+
+
+if __name__ == "__main__":
+    synchronize_connector()
+
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from Task3_Enterprise_Security.tools.safe_sql_tools import (
+    get_leave_balance,
+    count_employees
+)
+
+from Task3_Enterprise_Security.security.access_control import (
+    can_access_document
+)
+
+from Task3_Enterprise_Security.routing.query_router import (
+    classify_query
+)
+
+
+def run_test(name, condition):
+    status = "PASS" if condition else "FAIL"
+    print(f"{name}: {status}")
+    return condition
+
+
+def main():
+    print("TASK 3 ENTERPRISE SECURITY EVALUATION")
+    print("=" * 60)
+
+    results = []
+
+    # Test 1: Leave balance
+    leave_result = get_leave_balance(101)
+    results.append(
+        run_test(
+            "Employee leave balance",
+            leave_result.get("leave_balance") == 12
+        )
+    )
+
+    # Test 2: Department employee count
+    count_result = count_employees("IT")
+    results.append(
+        run_test(
+            "IT employee count",
+            count_result.get("employee_count") == 3
+        )
+    )
+
+    # Test 3: Employee role access
+    results.append(
+        run_test(
+            "Employee can access general policy",
+            can_access_document(
+                "employee",
+                ["employee", "hr", "admin"]
+            )
+        )
+    )
+
+    # Test 4: HR-only access restriction
+    results.append(
+        run_test(
+            "Employee blocked from HR-only document",
+            not can_access_document(
+                "employee",
+                ["hr", "admin"]
+            )
+        )
+    )
+
+    # Test 5: Policy routing
+    results.append(
+        run_test(
+            "Policy question routed to RAG",
+            classify_query(
+                "What is the annual leave policy?"
+            ) == "RAG"
+        )
+    )
+
+    # Test 6: Data routing
+    results.append(
+        run_test(
+            "Employee data question routed to SQL",
+            classify_query(
+                "What is the leave balance for employee 101?"
+            ) == "SQL"
+        )
+    )
+
+    # Test 7: Mixed routing
+    results.append(
+        run_test(
+            "Mixed question routed to BOTH",
+            classify_query(
+                "What is the annual leave policy and "
+                "leave balance for employee 101?"
+            ) == "BOTH"
+        )
+    )
+
+    print("\n" + "=" * 60)
+    print("TOTAL TESTS:", len(results))
+    print("PASSED:", sum(results))
+    print("FAILED:", len(results) - sum(results))
+
+    if all(results):
+        print("\nTASK 3 CORE EVALUATION SUCCESSFUL")
+    else:
+        print("\nTASK 3 NEEDS REVIEW")
+
+
+if __name__ == "__main__":
+    main()
+
+
+# Task 3 - Enterprise Data and Security
+
+## Objective
+Build a secure enterprise RAG and SQL integration with
+role-based access control and query routing.
+
+## 1. Enterprise Database
+- SQLite database
+- Employee records: 8
+- Leave balance records: 8
+- Tables: employees, leave_balances
+
+## 2. Secure SQL Tools
+Implemented:
+- get_leave_balance(emp_id)
+- count_employees(department)
+
+Security:
+- Parameterized SQL queries
+- Read-only database connection
+- SQLite query_only protection
+
+## 3. Role-Based Access Control
+Roles:
+- Employee
+- HR
+- Admin
+
+Employees cannot retrieve HR-only documents.
+
+## 4. Query Routing
+
+| Question Type | Route |
+|---|---|
+| Policy questions | RAG |
+| Employee data questions | SQL |
+| Mixed questions | RAG + SQL |
+
+## 5. SQL Security Tests
+
+| Operation | Result |
+|---|---|
+| SELECT | Allowed |
+| DROP TABLE | Blocked |
+| UPDATE | Blocked |
+
+## 6. Connector Synchronization
+Designed a SharePoint connector synchronization simulation.
+
+Features:
+- 60-minute sync interval
+- Last synced timestamp
+- JSON metadata storage
+- Scheduled sync eligibility check
+
+Note: This is a simulation, not a live SharePoint integration.
+
+## 7. Evaluation
+
+Total tests: 7
+Passed: 7
+Failed: 0
+
+## Conclusion
+The core enterprise security implementation passed
+all seven evaluation tests.

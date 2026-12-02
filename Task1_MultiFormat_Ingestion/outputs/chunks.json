@@ -1,0 +1,142 @@
+[
+    {
+        "chunk_id": "employee_data.xlsx_1",
+        "text": "emp_id | name | department",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: Employees, Row: 1",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318583+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_data.xlsx_2",
+        "text": "101 | Arun | IT",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: Employees, Row: 2",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318599+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_data.xlsx_3",
+        "text": "102 | Priya | HR",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: Employees, Row: 3",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318608+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_data.xlsx_4",
+        "text": "emp_id | leave_balance",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: LeaveBalances, Row: 1",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318615+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_data.xlsx_5",
+        "text": "101 | 12",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: LeaveBalances, Row: 2",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318621+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_data.xlsx_6",
+        "text": "102 | 15",
+        "source": "employee_data.xlsx",
+        "page_or_section": "Sheet: LeaveBalances, Row: 3",
+        "created_date": "2026-12-02T05:47:38.257365+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.318626+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_handbook.docx_1",
+        "text": "Employees must record attendance every working day. Late arrivals should be reported to the manager.",
+        "source": "employee_handbook.docx",
+        "page_or_section": "Attendance Policy",
+        "created_date": "2026-12-02T05:47:38.228382+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.349884+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_handbook.docx_2",
+        "text": "Employees may work remotely with prior manager approval.",
+        "source": "employee_handbook.docx",
+        "page_or_section": "Work From Home",
+        "created_date": "2026-12-02T05:47:38.228382+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.349896+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "employee_handbook.docx_3",
+        "text": "For policy questions, contact the Human Resources department.",
+        "source": "employee_handbook.docx",
+        "page_or_section": "HR Contact",
+        "created_date": "2026-12-02T05:47:38.228382+00:00",
+        "last_synced_at": "2026-12-02T05:51:54.349903+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    },
+    {
+        "chunk_id": "hr_policy.pdf_1",
+        "text": "HR POLICY DOCUMENT HR-204: Employees receive 18 annual leave days. Employees must obtain manager approval before leave. Salary revisions are reviewed annually by HR. Employees can access payslips through the employee portal. Additional policy: Employees must submit leave requests at least three working days in advance. Additional policy: Employees must submit leave requests at least three working days in advance.",
+        "source": "hr_policy.pdf",
+        "page_or_section": "Page 1",
+        "created_date": "2026-12-02T06:53:52.819737+00:00",
+        "last_synced_at": "2026-12-02T08:26:25.839047+00:00",
+        "allowed_roles": [
+            "employee",
+            "hr",
+            "admin"
+        ],
+        "chunk_number": 1
+    }
+]

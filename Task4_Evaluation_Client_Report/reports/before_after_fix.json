@@ -1,0 +1,8 @@
+{
+    "question": "How should employees report workplace hazards?",
+    "failure_type": "Retrieval Failure",
+    "before_fix": "FAIL",
+    "after_fix": "PASS",
+    "fix_applied": "Task 4 manual transcription fixture",
+    "ocr_performed": false
+}

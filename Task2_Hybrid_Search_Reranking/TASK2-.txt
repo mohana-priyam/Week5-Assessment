@@ -1,0 +1,732 @@
+from pathlib import Path
+import importlib.util
+
+print("TASK 2 MODEL AVAILABILITY CHECK")
+print("=" * 50)
+
+packages = {
+    "sentence_transformers": "Sentence Transformers",
+    "sklearn": "Scikit-learn",
+    "torch": "PyTorch",
+    "numpy": "NumPy"
+}
+
+for package, description in packages.items():
+    available = importlib.util.find_spec(package) is not None
+    print(f"{description}: {'AVAILABLE' if available else 'NOT AVAILABLE'}")
+
+print("\nLOCAL MODEL CACHE CHECK")
+print("=" * 50)
+
+cache_locations = [
+    Path.home() / ".cache" / "huggingface" / "hub",
+    Path.home() / ".cache" / "torch" / "sentence_transformers"
+]
+
+found = False
+
+for location in cache_locations:
+    if location.exists():
+        models = list(location.iterdir())
+        if models:
+            found = True
+            print(f"\nCache: {location}")
+            for model in models[:10]:
+                print("-", model.name)
+
+if not found:
+    print("No cached models found in the checked locations.")
+
+print("\nCHECK COMPLETED")
+
+
+
+
+from sentence_transformers import CrossEncoder
+
+MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+print("TESTING LOCAL CROSS-ENCODER MODEL")
+print("=" * 50)
+
+try:
+    model = CrossEncoder(
+        MODEL_NAME,
+        local_files_only=True
+    )
+
+    pairs = [
+        (
+            "What is the annual leave entitlement?",
+            "HR-204: Employees receive 18 annual leave days."
+        ),
+        (
+            "What is the annual leave entitlement?",
+            "Employees must keep emergency exits clear."
+        )
+    ]
+
+    scores = model.predict(pairs)
+
+    for pair, score in zip(pairs, scores):
+        print("\nQuestion:", pair[0])
+        print("Document:", pair[1])
+        print("Score:", float(score))
+
+    print("\nSUCCESS: Cross-encoder loaded and predicted offline.")
+
+except Exception as error:
+    print("\nMODEL TEST FAILED")
+    print(type(error).__name__, ":", error)
+    print("\nWe will use a fallback if the local model cannot load.")
+
+import json
+import re
+from pathlib import Path
+from collections import Counter
+import math
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+CHUNKS_FILE = (
+    PROJECT_ROOT
+    / "Task1_MultiFormat_Ingestion"
+    / "outputs"
+    / "chunks.json"
+)
+
+
+def tokenize(text):
+    return re.findall(r"[a-zA-Z0-9]+", text.lower())
+
+
+class BM25Search:
+
+    def __init__(self, chunks):
+        self.chunks = chunks
+        self.documents = [
+            tokenize(chunk["text"])
+            for chunk in chunks
+        ]
+
+        self.document_count = len(self.documents)
+
+        self.avg_length = (
+            sum(len(doc) for doc in self.documents)
+            / max(self.document_count, 1)
+        )
+
+        self.document_frequency = Counter()
+
+        for document in self.documents:
+            for word in set(document):
+                self.document_frequency[word] += 1
+
+        self.k1 = 1.5
+        self.b = 0.75
+
+    def score_document(self, query, document):
+        query_words = tokenize(query)
+        document_length = len(document)
+        frequencies = Counter(document)
+
+        score = 0.0
+
+        for word in query_words:
+            frequency = frequencies[word]
+
+            if frequency == 0:
+                continue
+
+            df = self.document_frequency[word]
+
+            idf = math.log(
+                1 + (
+                    self.document_count - df + 0.5
+                ) / (df + 0.5)
+            )
+
+            numerator = frequency * (self.k1 + 1)
+
+            denominator = frequency + self.k1 * (
+                1 - self.b
+                + self.b * document_length
+                / max(self.avg_length, 1)
+            )
+
+            score += idf * numerator / denominator
+
+        return score
+
+    def search(self, query, top_k=5):
+        results = []
+
+        for index, document in enumerate(self.documents):
+            score = self.score_document(query, document)
+
+            if score > 0:
+                result = self.chunks[index].copy()
+                result["score"] = score
+                results.append(result)
+
+        results.sort(
+            key=lambda item: item["score"],
+            reverse=True
+        )
+
+        return results[:top_k]
+
+
+def load_chunks():
+    if not CHUNKS_FILE.exists():
+        raise FileNotFoundError(
+            f"Chunks file not found: {CHUNKS_FILE}"
+        )
+
+    with open(CHUNKS_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+if __name__ == "__main__":
+
+    chunks = load_chunks()
+
+    search_engine = BM25Search(chunks)
+
+    query = "What is the annual leave entitlement?"
+
+    results = search_engine.search(query, top_k=5)
+
+    print("\nBM25 SEARCH RESULTS")
+    print("=" * 50)
+
+    for rank, result in enumerate(results, start=1):
+        print(f"\nRank: {rank}")
+        print("Source:", result["source"])
+        print("Score:", round(result["score"], 4))
+        print("Text:", result["text"][:250])
+
+from pathlib import Path
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+from Task2_Hybrid_Search_Reranking.retrieval.bm25_search import load_chunks
+
+
+class VectorSearch:
+
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+        self.texts = [
+            chunk["text"]
+            for chunk in chunks
+        ]
+
+        self.vectorizer = TfidfVectorizer(
+            lowercase=True,
+            ngram_range=(1, 2)
+        )
+
+        self.document_vectors = self.vectorizer.fit_transform(
+            self.texts
+        )
+
+    def search(self, query, top_k=5):
+
+        query_vector = self.vectorizer.transform([query])
+
+        scores = cosine_similarity(
+            query_vector,
+            self.document_vectors
+        )[0]
+
+        results = []
+
+        for index, score in enumerate(scores):
+
+            if score > 0:
+                result = self.chunks[index].copy()
+                result["score"] = float(score)
+                results.append(result)
+
+        results.sort(
+            key=lambda item: item["score"],
+            reverse=True
+        )
+
+        return results[:top_k]
+
+
+if __name__ == "__main__":
+
+    chunks = load_chunks()
+
+    search_engine = VectorSearch(chunks)
+
+    query = "What is the annual leave entitlement?"
+
+    results = search_engine.search(query, top_k=5)
+
+    print("\nVECTOR SEARCH RESULTS")
+    print("=" * 50)
+
+    for rank, result in enumerate(results, start=1):
+
+        print(f"\nRank: {rank}")
+        print("Source:", result["source"])
+        print("Similarity:", round(result["score"], 4))
+        print("Text:", result["text"][:250])
+
+from Task2_Hybrid_Search_Reranking.retrieval.bm25_search import (
+    BM25Search,
+    load_chunks
+)
+
+from Task2_Hybrid_Search_Reranking.retrieval.vector_search import (
+    VectorSearch
+)
+
+
+def hybrid_search(query, chunks, top_k=5, rrf_k=60):
+
+    bm25 = BM25Search(chunks)
+    vector = VectorSearch(chunks)
+
+    bm25_results = bm25.search(query, top_k=len(chunks))
+    vector_results = vector.search(query, top_k=len(chunks))
+
+    combined_scores = {}
+    documents = {}
+
+    for rank, result in enumerate(bm25_results, start=1):
+        key = result["chunk_id"]
+
+        combined_scores[key] = (
+            combined_scores.get(key, 0)
+            + 1 / (rrf_k + rank)
+        )
+
+        documents[key] = result
+
+    for rank, result in enumerate(vector_results, start=1):
+        key = result["chunk_id"]
+
+        combined_scores[key] = (
+            combined_scores.get(key, 0)
+            + 1 / (rrf_k + rank)
+        )
+
+        documents[key] = result
+
+    ranked_keys = sorted(
+        combined_scores,
+        key=lambda key: combined_scores[key],
+        reverse=True
+    )
+
+    results = []
+
+    for key in ranked_keys[:top_k]:
+        result = documents[key].copy()
+        result["rrf_score"] = combined_scores[key]
+        results.append(result)
+
+    return results
+
+
+if __name__ == "__main__":
+
+    chunks = load_chunks()
+
+    query = "What is the annual leave entitlement?"
+
+    results = hybrid_search(
+        query,
+        chunks,
+        top_k=5
+    )
+
+    print("\nHYBRID SEARCH RESULTS (RRF)")
+    print("=" * 55)
+
+    for rank, result in enumerate(results, start=1):
+        print(f"\nRank: {rank}")
+        print("Source:", result["source"])
+        print("RRF Score:", round(result["rrf_score"], 6))
+        print("Text:", result["text"][:250])
+
+
+from sentence_transformers import CrossEncoder
+
+from Task2_Hybrid_Search_Reranking.retrieval.bm25_search import load_chunks
+from Task2_Hybrid_Search_Reranking.retrieval.hybrid_search import hybrid_search
+
+
+MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+
+class DocumentReranker:
+
+    def __init__(self):
+        self.model = CrossEncoder(
+            MODEL_NAME,
+            local_files_only=True
+        )
+
+    def rerank(self, query, documents, top_k=5):
+
+        if not documents:
+            return []
+
+        pairs = [
+            (query, document["text"])
+            for document in documents
+        ]
+
+        scores = self.model.predict(pairs)
+
+        results = []
+
+        for document, score in zip(documents, scores):
+            result = document.copy()
+            result["reranker_score"] = float(score)
+            results.append(result)
+
+        results.sort(
+            key=lambda item: item["reranker_score"],
+            reverse=True
+        )
+
+        return results[:top_k]
+
+
+if __name__ == "__main__":
+
+    chunks = load_chunks()
+
+    query = "What is the annual leave entitlement?"
+
+    candidates = hybrid_search(
+        query,
+        chunks,
+        top_k=20
+    )
+
+    reranker = DocumentReranker()
+
+    results = reranker.rerank(
+        query,
+        candidates,
+        top_k=5
+    )
+
+    print("\nHYBRID SEARCH + CROSS-ENCODER RERANKING")
+    print("=" * 60)
+
+    print("Candidates retrieved:", len(candidates))
+    print("Final documents:", len(results))
+
+    for rank, result in enumerate(results, start=1):
+        print(f"\nRank: {rank}")
+        print("Source:", result["source"])
+        print(
+            "Reranker score:",
+            round(result["reranker_score"], 4)
+        )
+        print("Text:", result["text"][:250])
+
+
+
+[
+  {
+    "id": "Q1",
+    "question": "What is the annual leave entitlement?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "18 annual leave days"
+  },
+  {
+    "id": "Q2",
+    "question": "What is the policy code for annual leave?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "HR-204"
+  },
+  {
+    "id": "Q3",
+    "question": "Who must approve employee leave?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "manager approval"
+  },
+  {
+    "id": "Q4",
+    "question": "How can employees access payslips?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "employee portal"
+  },
+  {
+    "id": "Q5",
+    "question": "How often are salary revisions reviewed?",
+    "expected_source": "hr_policy.pdf",
+    "expected_keyword": "annually"
+  },
+  {
+    "id": "Q6",
+    "question": "What are the attendance requirements?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "record attendance"
+  },
+  {
+    "id": "Q7",
+    "question": "Can employees work remotely?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "manager approval"
+  },
+  {
+    "id": "Q8",
+    "question": "Where should employees report policy questions?",
+    "expected_source": "employee_handbook.docx",
+    "expected_keyword": "Human Resources"
+  },
+  {
+    "id": "Q9",
+    "question": "What is the leave balance for employee 101?",
+    "expected_source": "employee_data.xlsx",
+    "expected_keyword": "12"
+  },
+  {
+    "id": "Q10",
+    "question": "What should employees do when they identify a workplace hazard?",
+    "expected_source": "safety_policy_scanned.pdf",
+    "expected_keyword": "Report workplace hazards immediately"
+  }
+]
+
+import json
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from Task2_Hybrid_Search_Reranking.retrieval.bm25_search import (
+    BM25Search,
+    load_chunks
+)
+from Task2_Hybrid_Search_Reranking.retrieval.vector_search import VectorSearch
+from Task2_Hybrid_Search_Reranking.retrieval.hybrid_search import hybrid_search
+from Task2_Hybrid_Search_Reranking.reranking.reranker import rerank
+
+
+QUESTIONS_FILE = (
+    PROJECT_ROOT
+    / "Task2_Hybrid_Search_Reranking"
+    / "evaluation"
+    / "questions.json"
+)
+
+OUTPUT_DIR = (
+    PROJECT_ROOT
+    / "Task2_Hybrid_Search_Reranking"
+    / "outputs"
+)
+
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def hit_at_3(results, expected_source, expected_keyword):
+    top_three = results[:3]
+
+    for result in top_three:
+        text = result.get("text", "")
+        source = result.get("source", "")
+
+        if (
+            source == expected_source
+            and expected_keyword.lower() in text.lower()
+        ):
+            return 1
+
+    return 0
+
+
+def main():
+    with open(QUESTIONS_FILE, "r", encoding="utf-8") as file:
+        questions = json.load(file)
+
+    chunks = load_chunks()
+
+    bm25 = BM25Search(chunks)
+    vector = VectorSearch(chunks)
+
+    methods = {
+        "BM25": [],
+        "TF-IDF Vector": [],
+        "Hybrid": [],
+        "Hybrid + Reranker": []
+    }
+
+    details = []
+
+    for question in questions:
+        query = question["question"]
+        expected_source = question["expected_source"]
+        expected_keyword = question["expected_keyword"]
+
+        bm25_results = bm25.search(query, top_k=3)
+        vector_results = vector.search(query, top_k=3)
+
+        hybrid_results = hybrid_search(
+            query,
+            chunks,
+            top_k=3
+        )
+
+        reranked_results = rerank(
+            query,
+            chunks,
+            top_k=3
+        )
+
+        result_sets = {
+            "BM25": bm25_results,
+            "TF-IDF Vector": vector_results,
+            "Hybrid": hybrid_results,
+            "Hybrid + Reranker": reranked_results
+        }
+
+        question_detail = {
+            "question_id": question["id"],
+            "question": query,
+            "expected_source": expected_source,
+            "expected_keyword": expected_keyword,
+            "methods": {}
+        }
+
+        for method, results in result_sets.items():
+            hit = hit_at_3(
+                results,
+                expected_source,
+                expected_keyword
+            )
+
+            methods[method].append(hit)
+
+            question_detail["methods"][method] = {
+                "hit_at_3": hit,
+                "retrieved_sources": [
+                    result.get("source", "")
+                    for result in results
+                ]
+            }
+
+        details.append(question_detail)
+
+        print("\n" + "=" * 65)
+        print(question["id"], "-", query)
+
+        for method, results in result_sets.items():
+            hit = question_detail["methods"][method]["hit_at_3"]
+            print(f"{method}: {'HIT' if hit else 'MISS'}")
+
+    total = len(questions)
+
+    summary = {}
+
+    print("\n\nRETRIEVAL EVALUATION SUMMARY")
+    print("=" * 65)
+    print(f"Total questions: {total}")
+
+    for method, scores in methods.items():
+        hits = sum(scores)
+        hit_rate = hits / total if total else 0
+
+        summary[method] = {
+            "hits": hits,
+            "total": total,
+            "hit_rate_at_3": round(hit_rate, 4)
+        }
+
+        print(
+            f"{method}: {hits}/{total} "
+            f"({hit_rate * 100:.2f}%)"
+        )
+
+    report = {
+        "metric": "Hit Rate@3",
+        "definition": (
+            "A hit requires an expected source and expected keyword "
+            "to appear together in at least one of the top 3 results."
+        ),
+        "summary": summary,
+        "question_details": details
+    }
+
+    report_path = OUTPUT_DIR / "hit_rate_report.json"
+
+    with open(report_path, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4)
+
+    print("\nReport saved to:", report_path)
+
+
+if __name__ == "__main__":
+    main()
+
+
+# Task 2 - Hybrid Search and Reranking
+
+## Objective
+Implement and evaluate BM25, TF-IDF vector search,
+hybrid retrieval using Reciprocal Rank Fusion (RRF),
+and Cross-Encoder reranking.
+
+## Components
+
+1. BM25 keyword retrieval
+2. TF-IDF vector retrieval
+3. Hybrid search using RRF
+4. Cross-Encoder reranking
+5. Hit Rate@3 evaluation
+
+## Evaluation Dataset
+
+Total questions: 10
+
+## Actual Evaluation Results
+
+| Method | Hits | Hit Rate@3 |
+|---|---:|---:|
+| BM25 | 8/10 | 80% |
+| TF-IDF Vector | 9/10 | 90% |
+| Hybrid | 9/10 | 90% |
+| Hybrid + Reranker | 9/10 | 90% |
+
+## Failure Analysis
+
+### Q9
+BM25 did not retrieve the expected employee leave-balance
+answer in the top three results. Vector and hybrid retrieval
+successfully retrieved it.
+
+### Q10
+All methods failed to retrieve the scanned safety PDF
+because OCR extraction is pending in Task 1.
+
+## Technical Notes
+
+- Vector retrieval uses TF-IDF and cosine similarity.
+- Hybrid retrieval combines BM25 and TF-IDF rankings using RRF.
+- Cross-Encoder reranking uses the locally cached
+  ms-marco-MiniLM-L-6-v2 model.
+- Reranking retrieves up to 20 hybrid candidates and
+  returns the top 3 for this evaluation.
+- No external model download is required.
+
+## Conclusion
+
+The best measured Hit Rate@3 was 90%, achieved by
+TF-IDF, Hybrid, and Hybrid + Cross-Encoder Reranking.
+
+The scanned PDF OCR limitation remains a known issue.
+

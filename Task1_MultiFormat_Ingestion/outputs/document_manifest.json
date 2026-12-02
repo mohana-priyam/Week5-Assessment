@@ -1,0 +1,26 @@
+{
+    "employee_data.xlsx": {
+        "hash": "80e71b55138d61d370a807e2d939f456614fc0f6698f31c2ad2b789a5d384809",
+        "status": "INDEXED",
+        "chunk_count": 6,
+        "last_synced_at": "2026-12-02T05:51:54.318630+00:00"
+    },
+    "employee_handbook.docx": {
+        "hash": "8801b3f1943351f9e480f0cf20b359a364bdd8cae9a0891ed70a7c4b5a81f68e",
+        "status": "INDEXED",
+        "chunk_count": 3,
+        "last_synced_at": "2026-12-02T05:51:54.349908+00:00"
+    },
+    "hr_policy.pdf": {
+        "hash": "e580a877855c744e8050ac2b61b253ac3b14321950d8b5420a4a022da780067b",
+        "status": "INDEXED",
+        "chunk_count": 1,
+        "last_synced_at": "2026-12-02T08:26:25.839076+00:00"
+    },
+    "safety_policy_scanned.pdf": {
+        "hash": "e385f22c443f5a4e6b6229c69da345d466e966fa90c914ec77aa923f3ffb46d0",
+        "status": "OCR_PENDING",
+        "chunk_count": 0,
+        "last_synced_at": "2026-12-02T08:26:25.928546+00:00"
+    }
+}
